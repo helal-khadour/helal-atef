@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Case study — Helal Atef</title>
+<meta name="description" content="A product design case study by Helal Atef.">
+<meta name="theme-color" content="#F4F4F4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Fira+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span>View</span></div>
+
+<header class="nav" id="nav">
+  <div class="nav__bar">
+    <a class="nav__brand" href="index.html" aria-label="Helal Atef, home"><span class="nav__logo">HA</span><span class="nav__name">Helal Atef</span></a>
+    <nav class="nav__links" aria-label="Site">
+      <a href="index.html#work">Work</a>
+      <a href="index.html#lab">Lab</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#about">About</a>
+    </nav>
+    <a class="nav__cta" href="#contact">Let's talk <i data-px="arrow-right"></i></a>
+  </div>
+</header>
+
+<main id="main">
+  <article id="case"></article>
+
+  <section class="contact" id="contact">
+    <div class="wrap contact__inner">
+      <span class="label mono">Contact</span>
+      <h2 class="contact__title" data-split>Let's build something people rely on.</h2>
+      <div class="contact__row">
+        <a class="magnet" href="mailto:helal.khadour@gmail.com" data-magnetic><span>Email me</span></a>
+        <div class="contact__side">
+          <button class="contact__link" type="button" data-copy="helal.khadour@gmail.com" aria-label="Copy email address helal.khadour@gmail.com"><span data-copy-label>helal.khadour@gmail.com</span> <i data-px="copy"></i></button>
+          <a class="contact__link" href="https://linkedin.com/in/helal-khadour" target="_blank" rel="noopener">LinkedIn <i data-px="arrow-up-right"></i></a>
+          <a class="contact__link" href="assets/helal-atef-cv.pdf" download data-cv>Download CV <i data-px="download"></i></a>
+        </div>
+      </div>
+    </div>
+    <footer class="footer">
+      <p class="footer__word" aria-hidden="true" data-letters>Helal Atef</p>
+      <div class="wrap footer__row mono">
+        <span>&copy; 2026 Helal Atef</span>
+        <a href="index.html#work">All work</a>
+        <a href="#main">Back to top <i data-px="arrow-right" class="rot--90"></i></a>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/projects.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/main.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/kits-mada.js"></script>
+<script src="js/kits-uap.js"></script>
+<script src="js/case-study.js"></script>
+</body>
+</html>
