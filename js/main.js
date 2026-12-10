@@ -559,6 +559,7 @@
     try { sessionStorage.setItem('ha-intro', '1'); } catch (e) {}
     loader.classList.add('is-on');
     root.style.overflow = 'hidden';
+    root.classList.remove('intro');
     var count = document.getElementById('loader-count');
     var bar = document.getElementById('loader-bar');
     var t0 = null;
@@ -578,6 +579,7 @@
     };
     requestAnimationFrame(step);
   } else {
+    root.classList.remove('intro');
     start();
   }
 })();

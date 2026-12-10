@@ -106,7 +106,9 @@ button { cursor: pointer; }
 
 /* ---------- Loader ---------- */
 .loader { display: none; }
-.loader.is-on {
+/* .intro is set in <head> before first paint; main.js then takes over with .is-on */
+.intro { overflow: hidden; }
+.intro .loader, .loader.is-on {
   display: flex; position: fixed; inset: 0; z-index: 500; background: var(--ink); color: #fff;
   align-items: center; justify-content: center;
   clip-path: inset(0 0 0 0); transition: clip-path .9s var(--ease-out);
