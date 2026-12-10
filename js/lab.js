@@ -1,6 +1,7 @@
 /* Lab: small widgets in the site's pixel language. The music is played
    live with Web Audio, the game, the clock and the little computer run
-   right here in the page, and the photos come from Wikimedia Commons. */
+   right here in the page, and the design classics are pixel drawings
+   made ahead of time. */
 (function () {
   'use strict';
 
@@ -32,6 +33,9 @@
     return '<svg viewBox="0 0 ' + rows[0].length + ' ' + rows.length + '" shape-rendering="crispEdges" aria-hidden="true">' + out + '</svg>';
   }
 
+  /* The status light in a widget's top bar */
+  function lamp(el, on) { var c = el.closest('.wd'); if (c) c.classList.toggle('is-live', !!on); }
+
   /* One audio context for the record player */
   var AUD = null;
   function audio() {
@@ -54,107 +58,41 @@
   });
 
   /* ======================================================================
-     Record player: three classical pieces, all long in the public domain,
-     played live with Web Audio. The record spins, the tonearm drops and a
-     little vinyl crackle runs under the music.
+     Record player: five public-domain classical pieces, played live with
+     Web Audio from the note data in js/lab-music.js. The record spins,
+     the tonearm drops, a dot meter follows the level and a little vinyl
+     crackle runs under the music.
      ====================================================================== */
   (function () {
     var root = document.getElementById('mu');
-    if (!root) return;
-
-    /* 'C4' → 60, 'F#5' → 78, 'Bb3' → 58 */
-    function m(n) {
-      var k = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]], i = 1;
-      if (n[1] === '#') { k++; i++; } else if (n[1] === 'b') { k--; i++; }
-      return k + 12 * (+n.slice(i) + 1);
-    }
-    function notes(s) { return s.split(' '); }
-
-    /* Prelude in C major, BWV 846: bars 1–19, then a closing chord */
-    function bach() {
-      var BARS = ['C4 E4 G4 C5 E5', 'C4 D4 A4 D5 F5', 'B3 D4 G4 D5 F5', 'C4 E4 G4 C5 E5', 'C4 E4 A4 E5 A5', 'C4 D4 F#4 A4 D5', 'B3 D4 G4 D5 G5',
-        'B3 C4 E4 G4 C5', 'A3 C4 E4 G4 C5', 'D3 A3 D4 F#4 C5', 'G3 B3 D4 G4 B4', 'G3 Bb3 E4 G4 C#5', 'F3 A3 D4 A4 D5', 'F3 Ab3 D4 F4 B4',
-        'E3 G3 C4 G4 C5', 'E3 F3 A3 C4 F4', 'D3 F3 A3 C4 F4', 'G2 D3 G3 B3 F4', 'C3 E3 G3 C4 E4'];
-      var ev = [], t = 0;
-      BARS.forEach(function (bar) {
-        var c = notes(bar).map(m);
-        for (var h = 0; h < 2; h++, t += 2) {
-          ev.push([t, c[0], 2, .46]);
-          ev.push([t + .25, c[1], 1.75, .38]);
-          [2, 3, 4, 2, 3, 4].forEach(function (k, j) { ev.push([t + .5 + j * .25, c[k], .5, .36 + (j === 0 ? .04 : 0)]); });
-        }
-      });
-      notes('C2 C3 G3 C4 E4 G4 C5').forEach(function (n, j) { ev.push([t + j * .14, m(n), 5, .36]); });
-      return { ev: ev, beats: t + 6 };
-    }
-
-    /* Für Elise, WoO 59: the theme, the first episode and the theme again.
-       One beat is a sixteenth note here. */
-    function elise() {
-      var ev = [], t = 0;
-      function run(s, v) { notes(s).forEach(function (n, j) { if (n !== '-') ev.push([t + j, m(n), 1.4, v || .4]); }); t += notes(s).length; }
-      function bar(top, lh, rh) {
-        ev.push([t, m(top), 3, .42]);
-        notes(lh).forEach(function (n, j) { ev.push([t + j, m(n), 4 - j, .26]); });
-        notes(rh).forEach(function (n, j) { if (n !== '-') ev.push([t + 3 + j, m(n), 1.4, .36]); });
-        t += 6;
-      }
-      function theme(end) {
-        run('E5 D#5 E5 B4 D5 C5');
-        bar('A4', 'A2 E3 A3', 'C4 E4 A4');
-        bar('B4', 'E2 E3 G#3', 'E4 G#4 B4');
-        bar('C5', 'A2 E3 A3', 'E4 E5 D#5');
-        run('E5 D#5 E5 B4 D5 C5');
-        bar('A4', 'A2 E3 A3', 'C4 E4 A4');
-        bar('B4', 'E2 E3 G#3', 'E4 C5 B4');
-        bar('A4', 'A2 E3 A3', end);
-      }
-      run('E5 D#5');
-      theme('- E5 D#5');
-      theme('B4 C5 D5');
-      bar('E5', 'C3 G3 C4', 'G4 F5 E5');
-      bar('D5', 'G2 G3 B3', 'F4 E5 D5');
-      bar('C5', 'A2 E3 A3', 'E4 D5 C5');
-      bar('B4', 'E2 E3 G#3', 'E4 E5 D#5');
-      theme('- - -');
-      ev[ev.length - 1][2] = ev[ev.length - 2][2] = ev[ev.length - 3][2] = ev[ev.length - 4][2] = 10;
-      return { ev: ev, beats: t + 6 };
-    }
-
-    /* Canon in D: the ground bass, with three voices entering one after
-       another on the same melody */
-    function canon() {
-      var BASS = notes('D3 A2 B2 F#2 G2 D2 G2 A2');
-      var LINES = [
-        { s: 'F#5 E5 D5 C#5 B4 A4 B4 C#5', d: 2 },
-        { s: 'D5 C#5 B4 A4 G4 F#4 G4 E4', d: 2 },
-        { s: 'D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A4 G4 B4 A4 G4', d: 1 }
-      ];
-      var PLAN = [[0], [1, 0], [2, 1, 0], [-1, 2, 1], [-1, -1, 2]];
-      var ev = [], t = 0;
-      PLAN.forEach(function (row) {
-        BASS.forEach(function (n, j) { ev.push([t + j * 2, m(n), 2, .4, 'bass']); });
-        row.forEach(function (li, voice) {
-          if (li < 0) return;
-          var L = LINES[li];
-          notes(L.s).forEach(function (n, j) { ev.push([t + j * L.d, m(n) - (voice === 2 ? 12 : 0), L.d * 1.02, .3 - voice * .04, 'str']); });
-        });
-        t += 16;
-      });
-      notes('D2 D3 A3 F#4 A4 D5').forEach(function (n, j) { ev.push([t + j * .08, m(n), 5, .3, j < 2 ? 'bass' : 'str']); });
-      return { ev: ev, beats: t + 6 };
-    }
+    var DATA = window.LAB_MUSIC;
+    if (!root || !DATA) return;
 
     var TRACKS = [
-      { title: 'Prelude in C major', short: 'Bach', by: 'J. S. Bach · BWV 846', spb: 60 / 66, color: '#F79009', make: bach },
-      { title: 'Für Elise', short: 'Beethoven', by: 'L. van Beethoven · WoO 59', spb: .175, color: '#E9D8B4', make: elise },
-      { title: 'Canon in D', short: 'Pachelbel', by: 'J. Pachelbel', spb: 60 / 56, color: '#C1443B', make: canon }
+      { key: 'wachet', title: 'Wachet auf, ruft uns die Stimme', short: 'Bach', by: 'J. S. Bach · Chorale, BWV 140', bpm: 72 },
+      { key: 'mazurka', title: 'Mazurka in C-sharp minor', short: 'Chopin', by: 'F. Chopin · Op. 6 No. 2', bpm: 126 },
+      { key: 'passion', title: 'Passion Chorale', short: 'Bach', by: 'J. S. Bach · St Matthew Passion, BWV 244', bpm: 60 },
+      { key: 'linden', title: 'Der Lindenbaum', short: 'Schubert', by: 'F. Schubert · Winterreise, D. 911', bpm: 80 },
+      { key: 'traenen', title: 'Aus meinen Tränen spriessen', short: 'Schumann', by: 'R. Schumann · Dichterliebe, Op. 48', bpm: 56 }
     ];
-    TRACKS.forEach(function (tr) { var s = tr.make(); tr.ev = s.ev.sort(function (a, b) { return a[0] - b[0]; }); tr.beats = s.beats; });
+    /* Unpack [delta, note, length, voice] into [beat, note, beats, voice] */
+    TRACKS.forEach(function (tr) {
+      var d = DATA[tr.key], ev = [], t = 0;
+      for (var i = 0; i < d.ev.length; i += 4) {
+        t += d.ev[i];
+        ev.push([t / d.q, d.ev[i + 1], d.ev[i + 2] / d.q, d.ev[i + 3]]);
+      }
+      tr.ev = ev;
+      tr.spb = 60 / tr.bpm;
+      tr.beats = d.ticks / d.q + 2.5;
+    });
 
     var seek = document.getElementById('mu-seek');
     var tEl = document.getElementById('mu-t'), dEl = document.getElementById('mu-d');
     var playBtn = root.querySelector('[data-mu="play"]');
+    var vu = document.getElementById('mu-vu');
+    vu.innerHTML = new Array(21).join('<i></i>');
+    var dotsVu = vu.querySelectorAll('i'), shownVu = [-1, -1];
     var ctx = null, master = null, analyser = null, data = null, verb = null, crackle = null, bus = null, hiss = null;
     var cur = 0, playing = false, pos = 0, startAt = 0, idx = 0, timer = null, raf = null;
 
@@ -165,36 +103,41 @@
       ctx = audio();
       if (!ctx) return;
       master = ctx.createGain();
-      master.gain.value = .5;
+      master.gain.value = .55;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
       analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
+      analyser.fftSize = 256;
       data = new Uint8Array(analyser.frequencyBinCount);
-      master.connect(analyser);
+      master.connect(comp);
+      comp.connect(analyser);
       analyser.connect(ctx.destination);
-      /* A small room: a convolver fed with decaying noise */
+      /* A small hall: a convolver fed with decaying noise */
       verb = ctx.createConvolver();
-      var len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      var len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (var ch = 0; ch < 2; ch++) {
         var d = ir.getChannelData(ch);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
       }
       verb.buffer = ir;
       var wet = ctx.createGain();
-      wet.gain.value = .28;
+      wet.gain.value = .3;
       verb.connect(wet);
       wet.connect(master);
       /* Vinyl crackle: sparse clicks over a faint hiss, looped */
       var cl = Math.floor(ctx.sampleRate * 3);
       crackle = ctx.createBuffer(1, cl, ctx.sampleRate);
       var cd = crackle.getChannelData(0);
-      for (var k = 0; k < cl; k++) cd[k] = (Math.random() * 2 - 1) * (Math.random() < .0006 ? .7 : .012);
+      for (var k = 0; k < cl; k++) cd[k] = (Math.random() * 2 - 1) * (Math.random() < .0005 ? .6 : .01);
     }
-    function voice(t, n, dur, vel, kind) {
-      var f = hz(n), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end;
+
+    /* Three instruments: a soft piano, a singing line for the songs and a
+       small organ for the chorales */
+    function voice(t, n, dur, kind) {
+      var f = hz(n), g = ctx.createGain(), lp = ctx.createBiquadFilter(), oscs = [], end;
       lp.type = 'lowpass';
-      g.connect(bus);
       lp.connect(g);
-      var oscs = [];
+      g.connect(bus);
       function osc(type, freq, gain, detune) {
         var o = ctx.createOscillator(), og = ctx.createGain();
         o.type = type; o.frequency.value = freq; o.detune.value = detune || 0;
@@ -203,45 +146,70 @@
         oscs.push(o);
         return o;
       }
-      if (kind === 'str' || kind === 'bass') {
-        var bass = kind === 'bass';
-        lp.frequency.value = bass ? 900 : 2600;
-        lp.Q.value = .6;
-        var a = osc('sawtooth', f, .5, -6), b = osc('sawtooth', f, .5, 6);
-        if (!bass) {
-          var lfo = ctx.createOscillator(), lg = ctx.createGain();
-          lfo.frequency.value = 5.2; lg.gain.value = f * .004;
-          lfo.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency);
-          oscs.push(lfo);
-        }
-        var peak = vel * (bass ? .3 : .2), att = bass ? .05 : .14;
-        end = t + dur + (bass ? .25 : .4);
+      if (kind === 0) {
+        /* Piano: bright on the hammer, mellowing as it rings; low notes ring longer */
+        var vel = .3 * Math.min(1.25, Math.pow(261 / f, .18));
+        var ring = Math.min(3.6, 1.2 + 260 / f);
+        lp.frequency.setValueAtTime(Math.min(9000, f * 10), t);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(420, f * 2.4), t + .9);
+        osc('sine', f, .8);
+        osc('triangle', f, .3, 3);
+        osc('sine', f * 2, .32, -2);
+        osc('sine', f * 3.01, .1);
+        var off = t + Math.max(.12, dur), d0 = t + .16, v0 = vel * .45;
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(peak, t + att);
-        g.gain.setValueAtTime(peak, t + Math.max(att, dur - .05));
+        g.gain.linearRampToValueAtTime(vel, t + .005);
+        g.gain.exponentialRampToValueAtTime(v0, d0);
+        if (off + .3 < t + ring) {
+          /* the key comes up: follow the decay to that point, then damp */
+          if (off > d0) g.gain.exponentialRampToValueAtTime(v0 * Math.pow(.05 / .45, (off - d0) / (ring - .16)), off);
+          g.gain.setTargetAtTime(.0001, Math.max(off, d0), .07);
+          end = Math.max(off, d0) + .4;
+        } else {
+          g.gain.exponentialRampToValueAtTime(vel * .05, t + ring);
+          g.gain.linearRampToValueAtTime(0, t + ring + .1);
+          end = t + ring + .1;
+        }
+      } else if (kind === 1) {
+        /* The voice line: soft, with a vibrato that arrives late */
+        var v1 = .16;
+        lp.frequency.value = 2400;
+        var a = osc('triangle', f, .8), b = osc('sine', f * 2, .14);
+        var lfo = ctx.createOscillator(), lg = ctx.createGain();
+        lfo.frequency.value = 5.1;
+        lg.gain.setValueAtTime(0, t);
+        lg.gain.linearRampToValueAtTime(f * .006, t + Math.min(.6, dur * .8));
+        lfo.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency);
+        oscs.push(lfo);
+        end = t + dur + .22;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(v1, t + .08);
+        g.gain.setValueAtTime(v1 * .9, t + Math.max(.08, dur - .04));
         g.gain.linearRampToValueAtTime(0, end);
       } else {
-        /* A soft piano: a bright attack that mellows as it rings */
-        lp.frequency.setValueAtTime(Math.min(7000, f * 9), t);
-        lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 2.2), t + 1.4);
-        osc('triangle', f, .75);
-        osc('sine', f * 2, .22);
-        osc('sine', f * 3, .06);
-        end = t + dur + .8;
+        /* Organ: the top line a little louder, the bass a little rounder */
+        var v2 = kind === 2 ? .13 : kind === 4 ? .12 : .08;
+        lp.frequency.value = kind === 4 ? 1400 : 3200;
+        osc('sine', f, .7);
+        osc('sine', f * 2, .32, 2);
+        osc('sine', f * 4, .07);
+        if (kind === 4) osc('sine', f / 2, .3);
+        end = t + dur + .18;
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vel, t + .006);
-        g.gain.exponentialRampToValueAtTime(vel * .32, t + .4);
-        g.gain.exponentialRampToValueAtTime(.0004, end);
+        g.gain.linearRampToValueAtTime(v2, t + .05);
+        g.gain.setValueAtTime(v2, t + Math.max(.05, dur - .02));
+        g.gain.linearRampToValueAtTime(0, end);
       }
       oscs.forEach(function (o) { o.start(t); o.stop(end + .05); });
     }
     function beatNow() { return (ctx.currentTime - startAt) / TRACKS[cur].spb; }
     function scheduler() {
       var tr = TRACKS[cur];
-      var until = (ctx.currentTime + .15 - startAt) / tr.spb;
+      var until = (ctx.currentTime + .2 - startAt) / tr.spb;
       while (idx < tr.ev.length && tr.ev[idx][0] < until) {
         var e = tr.ev[idx++];
-        voice(startAt + e[0] * tr.spb, e[1], e[2] * tr.spb, e[3], e[4]);
+        var at = startAt + e[0] * tr.spb;
+        if (at >= ctx.currentTime - .02) voice(Math.max(at, ctx.currentTime), e[1], e[2] * tr.spb, e[3]);
       }
       if (beatNow() >= tr.beats) go(cur + 1, true);
     }
@@ -249,7 +217,7 @@
       if (bus) {
         var old = bus;
         old.gain.setTargetAtTime(0, ctx.currentTime, .06);
-        setTimeout(function () { old.disconnect(); }, 600);
+        setTimeout(function () { old.disconnect(); }, 700);
       }
       bus = ctx.createGain();
       bus.connect(master);
@@ -262,7 +230,7 @@
       while (idx < tr.ev.length && tr.ev[idx][0] < pos) idx++;
       if (playing) {
         newBus();
-        startAt = ctx.currentTime + .06 - pos * tr.spb;
+        startAt = ctx.currentTime + .08 - pos * tr.spb;
       }
     }
     function crackleOn(on) {
@@ -271,27 +239,42 @@
       hiss = ctx.createBufferSource();
       hiss.buffer = crackle; hiss.loop = true;
       var hp = ctx.createBiquadFilter(), hg = ctx.createGain();
-      hp.type = 'highpass'; hp.frequency.value = 900; hg.gain.value = .22;
+      hp.type = 'highpass'; hp.frequency.value = 1200; hg.gain.value = .16;
       hiss.connect(hp); hp.connect(hg); hg.connect(master);
       hiss.start();
     }
     function show() {
       var tr = TRACKS[cur];
       if (playing) pos = Math.max(0, Math.min(beatNow(), tr.beats));
-      seek.value = Math.round(pos / tr.beats * 1000);
-      seek.style.setProperty('--p', (pos / tr.beats * 100).toFixed(2) + '%');
+      var p = pos / tr.beats;
+      seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', (p * 100).toFixed(2) + '%');
       tEl.textContent = fmt(pos * tr.spb);
     }
-    /* The label breathes with the music */
+    /* Dot meter: low and high halves of the spectrum, ten dots each */
+    function meter(a, b) {
+      [a, b].forEach(function (v, col) {
+        var n = Math.round(Math.min(1, v) * 10);
+        if (n === shownVu[col]) return;
+        shownVu[col] = n;
+        for (var i = 0; i < 10; i++) dotsVu[col * 10 + i].classList.toggle('on', 9 - i < n);
+      });
+    }
     function draw() {
       if (playing && analyser) {
         analyser.getByteFrequencyData(data);
-        var sum = 0;
-        for (var i = 0; i < 24; i++) sum += data[i];
-        root.style.setProperty('--lv', (sum / 24 / 255).toFixed(3));
+        var lo = 0, hi = 0;
+        for (var i = 1; i < 12; i++) lo += data[i];
+        for (var j = 12; j < 48; j++) hi += data[j];
+        lo = lo / 11 / 255; hi = hi / 36 / 255;
+        meter(Math.pow(lo, .8) * 1.25, Math.pow(hi, .7) * 1.6);
+        root.style.setProperty('--lv', lo.toFixed(3));
         show();
+        raf = requestAnimationFrame(draw);
+      } else {
+        meter(0, 0);
+        raf = null;
       }
-      raf = requestAnimationFrame(draw);
     }
     function start() {
       setup();
@@ -300,9 +283,10 @@
       if (pos >= TRACKS[cur].beats - .5) pos = 0;
       from(pos);
       clearInterval(timer);
-      timer = setInterval(scheduler, 30);
+      timer = setInterval(scheduler, 40);
       crackleOn(true);
       root.classList.add('is-playing');
+      lamp(root, true);
       playBtn.setAttribute('aria-label', 'Pause');
       if (!raf) draw();
     }
@@ -310,9 +294,10 @@
       if (playing) pos = Math.max(0, beatNow());
       playing = false;
       clearInterval(timer);
-      if (bus) { newBus(); }
+      if (bus) newBus();
       crackleOn(false);
       root.classList.remove('is-playing');
+      lamp(root, false);
       root.style.setProperty('--lv', 0);
       playBtn.setAttribute('aria-label', 'Play');
     }
@@ -323,7 +308,6 @@
       document.getElementById('mu-sub').textContent = tr.by;
       document.getElementById('mu-ltitle').textContent = tr.short;
       document.getElementById('mu-n').textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(TRACKS.length).padStart(2, '0');
-      root.style.setProperty('--mu', tr.color);
       dEl.textContent = fmt(tr.beats * tr.spb);
       pos = 0;
       if (keep && playing) from(0); else idx = 0;
@@ -354,34 +338,29 @@
   /* ======================================================================
      Design classics, drawn as pixel art on grey. The pixel maps are made
      ahead of time (one PNG pixel per cell, transparent backdrop), so only
-     the drawings ship, never the source photos. Switching dissolves one
-     drawing into the next, cell by cell; the pointer brings cells into
-     focus under it.
+     the drawings ship, never the source photos. Each map is scaled up with
+     no smoothing, so every cell stays a crisp square; switching dissolves
+     one drawing into the next, cell by cell.
      ====================================================================== */
   (function () {
     var root = document.getElementById('ph');
     if (!root) return;
     var ITEMS = [
-      { src: 'savoye.png', title: 'Villa Savoye', by: 'Le Corbusier · 1931', bg: '#D9D9D6', bgDark: '#1F1F22',
+      { src: 'savoye.png', title: 'Villa Savoye', by: 'Le Corbusier', year: '1931', bg: '#DADAD7', bgDark: '#202023',
         desc: 'A white box lifted on thin columns, with a roof garden and a ramp through the middle of the house.' },
-      { src: 'lcw.png', title: 'LCW chair', by: 'Charles and Ray Eames · 1945', bg: '#E4E2DE', bgDark: '#222120',
+      { src: 'lcw.png', title: 'LCW chair', by: 'Charles and Ray Eames', year: '1945', bg: '#E4E2DE', bgDark: '#222120',
         desc: 'Plywood bent in two directions, so a chair could be comfortable without any upholstery.' },
-      { src: 'juicy.png', title: 'Juicy Salif', by: 'Philippe Starck · 1990', bg: '#E3E4E5', bgDark: '#1E1F21',
+      { src: 'juicy.png', title: 'Juicy Salif', by: 'Philippe Starck', year: '1990', bg: '#E3E4E5', bgDark: '#1E1F21',
         desc: 'A lemon squeezer on three long legs, better known as a sculpture than as a kitchen tool.' },
-      { src: 'tp1.png', title: 'TP 1', by: 'Dieter Rams for Braun · 1959', bg: '#D6D6D2', bgDark: '#202022',
+      { src: 'tp1.png', title: 'TP 1', by: 'Dieter Rams for Braun', year: '1959', bg: '#D8D8D4', bgDark: '#202022',
         desc: 'A pocket radio and a record player that clip together into one portable unit.' }
     ];
     var cv = document.getElementById('ph-canvas'), g = cv.getContext('2d');
-    var dots = document.getElementById('ph-dots');
-    var cur = 0, prev = -1, t = 1, anim = null, W = 0, H = 0, dpr = 1, liked = {}, loaded = false;
-    var pointer = null, raf = null;
-
-    dots.innerHTML = ITEMS.map(function (p, i) {
-      return '<button type="button" role="tab" data-i="' + i + '" aria-label="' + esc(p.title) + '"><i></i></button>';
-    }).join('');
+    var buf = document.createElement('canvas'), bg2 = buf.getContext('2d');
+    var cur = 0, prev = -1, t = 1, anim = null, W = 0, H = 0, liked = {}, loaded = false;
 
     function dark() { return wall.dataset.theme === 'dark'; }
-    /* Read each pixel map into a list of cells */
+    /* Read each pixel map once, with a random order for the dissolve */
     function load() {
       if (loaded) return;
       loaded = true;
@@ -390,59 +369,65 @@
         im.onload = function () {
           var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
           var x = c.getContext('2d'); x.drawImage(im, 0, 0);
-          var d = x.getImageData(0, 0, c.width, c.height).data, cells = [];
-          for (var y = 0; y < c.height; y++) for (var xx = 0; xx < c.width; xx++) {
-            var k = (y * c.width + xx) * 4;
-            if (d[k + 3] < 128) continue;
-            cells.push({ x: xx, y: y, c: 'rgb(' + d[k] + ',' + d[k + 1] + ',' + d[k + 2] + ')', r: Math.random() });
-          }
-          p.w = c.width; p.h = c.height; p.cells = cells;
+          p.w = c.width; p.h = c.height;
+          p.px = x.getImageData(0, 0, p.w, p.h).data;
+          p.order = new Float32Array(p.w * p.h);
+          for (var k = 0; k < p.order.length; k++) p.order[k] = Math.random();
+          p.img = c;
           if (i === cur || i === prev) draw();
         };
         im.src = 'assets/lab/' + p.src;
       });
     }
     function size() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
       W = Math.max(1, Math.round(cv.clientWidth * dpr));
       H = Math.max(1, Math.round(cv.clientHeight * dpr));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     }
-    /* Cell size and position for a drawing, centred in the frame */
-    function fit(p) {
-      var s = Math.max(2, Math.floor(Math.min(W * .8 / p.w, H * .84 / p.h)));
-      return { s: s, ox: Math.round((W - p.w * s) / 2), oy: Math.round((H - p.h * s) / 2) };
+    /* Whole device pixels per cell where there is room, so cells stay square */
+    function place(p) {
+      var s = Math.min(W * .84 / p.w, H * .86 / p.h);
+      if (s >= 1) s = Math.floor(s);
+      var w = Math.round(p.w * s), h = Math.round(p.h * s);
+      return { x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w: w, h: h };
     }
+    /* keep(order) decides which cells show during a dissolve */
     function paint(p, keep) {
-      if (!p || !p.cells) return;
-      var f = fit(p), s = f.s, gap = s >= 7 ? Math.round(s * .12) : (s >= 4 ? 1 : 0), lens = 7 * s;
-      for (var i = 0; i < p.cells.length; i++) {
-        var c = p.cells[i];
-        if (!keep(c)) continue;
-        var x = f.ox + c.x * s, y = f.oy + c.y * s, gg = gap;
-        if (pointer) {
-          var dx = x + s / 2 - pointer[0], dy = y + s / 2 - pointer[1];
-          if (dx * dx + dy * dy < lens * lens) gg = 0;   /* cells close up under the pointer */
+      if (!p || !p.img) return;
+      var r = place(p), src = p.img;
+      if (keep) {
+        buf.width = p.w; buf.height = p.h;
+        var out = bg2.createImageData(p.w, p.h), d = out.data;
+        for (var k = 0, n = p.w * p.h; k < n; k++) {
+          if (!keep(p.order[k])) continue;
+          var j = k * 4;
+          d[j] = p.px[j]; d[j + 1] = p.px[j + 1]; d[j + 2] = p.px[j + 2]; d[j + 3] = p.px[j + 3];
         }
-        g.fillStyle = c.c;
-        g.fillRect(x, y, s - gg, s - gg);
+        bg2.putImageData(out, 0, 0);
+        src = buf;
       }
+      g.imageSmoothingEnabled = false;
+      g.drawImage(src, r.x, r.y, r.w, r.h);
     }
     function draw() {
-      var a = ITEMS[cur], b = prev > -1 ? ITEMS[prev] : null, dk = dark();
-      g.fillStyle = dk ? (b && t < .5 ? b.bgDark : a.bgDark) : (b && t < .5 ? b.bg : a.bg);
+      var a = ITEMS[cur], b = prev > -1 && t < 1 ? ITEMS[prev] : null, dk = dark();
+      var back = b && t < .5 ? b : a;
+      g.fillStyle = dk ? back.bgDark : back.bg;
       g.fillRect(0, 0, W, H);
-      if (b && t < 1) paint(b, function (c) { return c.r >= t; });
-      paint(a, function (c) { return !b || t >= 1 || c.r < t; });
+      if (b) {
+        paint(b, function (o) { return o >= t; });
+        paint(a, function (o) { return o < t; });
+      } else paint(a);
     }
     function meta() {
       var p = ITEMS[cur];
       document.getElementById('ph-title').textContent = p.title;
       document.getElementById('ph-by').textContent = p.by;
+      document.getElementById('ph-year').textContent = p.year;
       document.getElementById('ph-desc').textContent = p.desc;
       document.getElementById('ph-count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(ITEMS.length).padStart(2, '0');
-      cv.setAttribute('aria-label', 'Pixel drawing of ' + p.title + ', ' + p.by);
-      dots.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(+b.dataset.i === cur)); });
+      cv.setAttribute('aria-label', 'Pixel drawing of ' + p.title + ' by ' + p.by + ', ' + p.year);
       document.getElementById('ph-like').setAttribute('aria-pressed', String(!!liked[cur]));
     }
     function move(next) {
@@ -454,7 +439,7 @@
       if (reduced) { t = 1; size(); draw(); return; }
       var t0 = performance.now();
       (function tick(now) {
-        t = Math.min(1, (now - t0) / 650);
+        t = Math.min(1, (now - t0) / 700);
         size(); draw();
         if (t < 1) anim = requestAnimationFrame(tick);
       })(t0);
@@ -468,22 +453,12 @@
     root.addEventListener('click', function (e) {
       var nav = e.target.closest('[data-ph]');
       if (nav) { move(cur + +nav.dataset.ph); return; }
-      var d = e.target.closest('[data-i]');
-      if (d) { move(+d.dataset.i); return; }
       if (e.target.closest('#ph-like')) like();
     });
     root.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); move(cur + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); move(cur - 1); }
     });
-    function redraw() { if (!raf) raf = requestAnimationFrame(function () { raf = null; if (t >= 1) { size(); draw(); } }); }
-    cv.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var r = cv.getBoundingClientRect();
-      pointer = [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr];
-      redraw();
-    });
-    cv.addEventListener('pointerleave', function () { pointer = null; redraw(); });
     var px0 = null;
     root.addEventListener('pointerdown', function (e) { if (!e.target.closest('button, a')) px0 = e.clientX; });
     root.addEventListener('pointerup', function (e) {
@@ -603,9 +578,24 @@
 
     /* Drawing: rounded cells on a dark board, a ghost where the piece will land */
     var cell = 16, dpr = 1;
+    /* The dark screen hugs the board, so its padding is the same on every side */
     function sizeUp() {
-      var r = field.getBoundingClientRect();
-      cell = Math.max(8, Math.floor(Math.min(r.width / COLS, r.height / ROWS)));
+      var gs = getComputedStyle(root), pad = parseFloat(getComputedStyle(field).paddingTop) || 0;
+      var w = root.clientWidth - parseFloat(gs.paddingLeft) - parseFloat(gs.paddingRight) - pad * 2;
+      var row = root.clientHeight - parseFloat(gs.paddingTop) - parseFloat(gs.paddingBottom);
+      /* Read the layout from the CSS itself, so JS and the breakpoint never disagree */
+      var wide = gs.gridTemplateColumns.trim().split(/\s+/).length > 1;
+      var h = row - pad * 2;
+      if (wide) w -= 140 + (parseFloat(gs.columnGap) || 12);
+      else h -= root.querySelector('.gm__side').offsetHeight + (parseFloat(gs.rowGap) || 12);
+      cell = Math.max(8, Math.floor(Math.min(w / COLS, h / ROWS)));
+      /* Side by side, the screen runs the full height of the controls where
+         it can, with the same margin on all four sides of the board */
+      if (wide) {
+        var m = Math.floor(Math.min(row - ROWS * cell, w + pad * 2 - COLS * cell) / 2);
+        field.style.width = COLS * cell + 2 * m + 'px';
+        field.style.height = ROWS * cell + 2 * m + 'px';
+      } else field.style.width = field.style.height = '';
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = COLS * cell * dpr; cv.height = ROWS * cell * dpr;
       cv.style.width = COLS * cell + 'px'; cv.style.height = ROWS * cell + 'px';
@@ -631,16 +621,18 @@
       }
     }
     function drawNext() {
-      var s = 12, d = Math.min(window.devicePixelRatio || 1, 2);
+      var s = 10, d = Math.min(window.devicePixelRatio || 1, 2);
       nv.width = 4 * s * d; nv.height = 4 * s * d; nv.style.width = 4 * s + 'px'; nv.style.height = 4 * s + 'px';
       ng.setTransform(d, 0, 0, d, 0, 0);
       ng.clearRect(0, 0, 4 * s, 4 * s);
-      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) sq(ng, x * s, y * s, s, '#232326');
+      /* The readout sits on the light card, so its empty cells follow the theme */
+      var dark = document.getElementById('lab-wall').getAttribute('data-theme') === 'dark';
+      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) sq(ng, x * s, y * s, s, dark ? 'rgba(255,255,255,.08)' : 'rgba(17,17,19,.08)');
       if (!next) return;
       var xs = next.cells.map(function (c) { return c[0]; }), ys = next.cells.map(function (c) { return c[1]; });
       var ox = Math.floor((4 - (Math.max.apply(0, xs) - Math.min.apply(0, xs) + 1)) / 2) - Math.min.apply(0, xs);
       var oy = Math.floor((4 - (Math.max.apply(0, ys) - Math.min.apply(0, ys) + 1)) / 2) - Math.min.apply(0, ys);
-      next.cells.forEach(function (c) { sq(ng, (c[0] + ox) * s, (c[1] + oy) * s, s, next.c); });
+      next.cells.forEach(function (c) { sq(ng, (c[0] + ox) * s, (c[1] + oy) * s, s, next.c, dark ? null : 'rgba(17,17,19,.28)'); });
     }
 
     function loop(t) {
@@ -662,6 +654,7 @@
       stats();
       spawn();
       state = 'play';
+      lamp(root, true);
       over.hidden = true;
       root.focus({ preventScroll: true });
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
@@ -669,11 +662,13 @@
     function pause() {
       if (state !== 'play') return;
       state = 'pause';
+      lamp(root, false);
       show('PAUSED', 'Score ' + score + ' · ' + lines + ' lines', 'Resume');
     }
-    function resume() { state = 'play'; over.hidden = true; root.focus({ preventScroll: true }); }
+    function resume() { state = 'play'; lamp(root, true); over.hidden = true; root.focus({ preventScroll: true }); }
     function end() {
       state = 'over';
+      lamp(root, false);
       show('GAME OVER', 'Score ' + score + (score >= best && score > 0 ? ' · a new best' : '') + '. One more?', 'Play again');
     }
 
@@ -723,7 +718,9 @@
 
     inView(root, function (v) { if (!v) pause(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
-    if ('ResizeObserver' in window) new ResizeObserver(sizeUp).observe(field); else window.addEventListener('resize', sizeUp);
+    new MutationObserver(drawNext).observe(document.getElementById('lab-wall'), { attributes: true, attributeFilter: ['data-theme'] });
+    /* The controls can change height after icons and fonts load, so watch them too */
+    if ('ResizeObserver' in window) { var ro = new ResizeObserver(sizeUp); ro.observe(root); ro.observe(root.querySelector('.gm__side')); } else window.addEventListener('resize', sizeUp);
 
     board = []; for (var y = 0; y < ROWS; y++) board.push(new Array(COLS).fill(null));
     /* A few settled blocks so the board doesn't start empty */
@@ -781,6 +778,7 @@
       var on = sw.getAttribute('aria-checked') !== 'true';
       sw.setAttribute('aria-checked', String(on));
       root.classList.toggle('is-on', on);
+      lamp(root, on);
     });
     tick();
     setInterval(tick, 1000);
@@ -819,8 +817,8 @@
     function draw() {
       var off = wall.dataset.theme === 'dark' ? '#34343A' : '#E7E5DE';
       g.clearRect(0, 0, 40, 40);
-      ring(RINGS[0], Math.min(1, shownSteps / GOAL), '#F5BD02', off);
-      ring(RINGS[1], Math.min(1, shownSteps * KCAL_PER_STEP / 500), '#F04438', off);
+      ring(RINGS[0], Math.min(1, shownSteps / GOAL), '#FFC700', off);
+      ring(RINGS[1], Math.min(1, shownSteps * KCAL_PER_STEP / 500), wall.dataset.theme === 'dark' ? '#F2F2F0' : '#111113', off);
     }
     function nums() {
       stepsEl.textContent = Math.round(shownSteps).toLocaleString('en-US');
@@ -836,6 +834,7 @@
     function walk(on) {
       clearInterval(walkT);
       root.classList.toggle('is-walking', on);
+      lamp(root, on);
       if (on && !reduced) walkT = setInterval(function () { frame = 1 - frame; man.innerHTML = sprite(MAN[frame], { k: 'currentColor' }); }, 140);
     }
     function animateTo(target) {
@@ -871,6 +870,7 @@
     draw(); nums();
     var started = false;
     inView(root, function (v) { if (v && !started) { started = true; animateTo(steps); } });
+    new MutationObserver(function () { draw(); }).observe(wall, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* ======================================================================
@@ -919,13 +919,15 @@
       if (on) {
         root.classList.remove('is-off-anim');
         root.classList.add('is-on');
-        hint.textContent = 'Press again to switch off';
+        lamp(root, true);
+        hint.textContent = 'Press to switch off';
         live.textContent = 'The computer is on. It says hello.';
         path.style.transition = 'none';
         path.style.strokeDashoffset = len;
         later(write, 700);
       } else {
         root.classList.remove('is-on');
+        lamp(root, false);
         root.classList.add('is-off-anim');
         hint.textContent = 'Press power';
         live.textContent = 'The computer is off.';
@@ -1010,6 +1012,7 @@
     function setOpen(v) {
       open = v;
       root.classList.toggle('is-open', v);
+      lamp(root, v);
       front.setAttribute('aria-expanded', String(v));
       front.setAttribute('aria-label', v ? 'Close the certificates folder' : 'Open the certificates folder');
       closeBtn.hidden = !v;
@@ -1061,23 +1064,45 @@
   })();
 
   /* ======================================================================
-     Pixel pad: a 16 × 16 grid, six colors, an eraser, and save as a PNG
+     Pixel pad: a 24 × 24 grid, six colors, an eraser, and save as a PNG
      ====================================================================== */
   (function () {
     var cv = document.getElementById('pd-canvas');
     if (!cv) return;
     var root = document.getElementById('pd');
     var g = cv.getContext('2d');
-    var N = 16, S = cv.width / N;
+    var N = 24, S = cv.width / N;
     var COLORS = ['#111927', '#F04438', '#F79009', '#FFC700', '#1F957A', '#2E90FA'];
     var px = new Array(N * N).fill(null);
     var color = COLORS[0], erase = false, hover = -1, down = false;
+    /* A first drawing: a small sailboat */
     var SEED = [
-      '................', '................', '....kk....kk....', '...kyyk..kyyk...', '...kyyk..kyyk...', '....kk....kk....',
-      '................', '................', '..r..........r..', '..rr........rr..', '...rr......rr...', '....rrrrrrrr....',
-      '................', '................', '................', '................'
+      '........................',
+      '........................',
+      '........................',
+      '...........krrr.........',
+      '...........krrr.........',
+      '...........ky...........',
+      '...........kyy..........',
+      '...........kyyy.........',
+      '..........okyyyy........',
+      '.........ookyyyyy.......',
+      '........oookyyyyyy......',
+      '.......ooookyyyyyyy.....',
+      '......oooookyyyyyyyy....',
+      '.....ooooookyyyyyyyyy...',
+      '....oooooookyyyyyyyyy...',
+      '...........k............',
+      '...kkkkkkkkkkkkkkkkkk...',
+      '....kkkkkkkkkkkkkkkk....',
+      '.....kkkkkkkkkkkkkk.....',
+      '........................',
+      '.bb...bbb...bbb...bbb...',
+      '...bbb...bbb...bbb...bb.',
+      '........................',
+      '........................'
     ];
-    var MAP = { k: '#111927', y: '#FFC700', r: '#F04438' };
+    var MAP = { k: '#111927', y: '#FFC700', r: '#F04438', o: '#F79009', b: '#2E90FA' };
     SEED.forEach(function (row, y) { for (var x = 0; x < N; x++) if (MAP[row[x]]) px[y * N + x] = MAP[row[x]]; });
 
     function draw() {

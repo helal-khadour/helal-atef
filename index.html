@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@500..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=20261211h">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -155,51 +155,57 @@
 
         <!-- Record player: classical pieces, played live in the browser -->
         <article class="wd wd--music reveal" aria-label="Record player">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Record player</span><span class="wd__aux mono" id="mu-n">01 / 05</span></header>
           <div class="mu" id="mu">
             <div class="mu__deck">
               <div class="mu__platter"><div class="mu__rec" id="mu-rec"><span class="mu__label"><b id="mu-ltitle"></b><small>33⅓</small></span></div></div>
-              <svg class="mu__arm" viewBox="0 0 40 150" aria-hidden="true">
-                <circle cx="20" cy="18" r="14" class="mu__arm-base"/><circle cx="20" cy="18" r="5" class="mu__arm-cap"/>
-                <path d="M20 22 L20 112 L10 132" class="mu__arm-rod"/>
-                <rect x="1" y="126" width="15" height="20" rx="3" transform="rotate(28 8 136)" class="mu__arm-head"/>
+              <svg class="mu__arm" viewBox="0 0 48 160" aria-hidden="true">
+                <rect x="17" y="0" width="14" height="11" rx="3" class="mu__arm-weight"/>
+                <circle cx="24" cy="22" r="15" class="mu__arm-base"/><circle cx="24" cy="22" r="6.5" class="mu__arm-cap"/>
+                <path d="M24 26 L24 122 L15 142" class="mu__arm-rod"/>
+                <rect x="6" y="136" width="15" height="21" rx="3" transform="rotate(26 13 146)" class="mu__arm-head"/>
+                <circle cx="13" cy="152" r="2" transform="rotate(26 13 146)" class="mu__arm-dot"/>
               </svg>
               <span class="mu__rest" aria-hidden="true"></span>
-              <div class="mu__ctrl">
-                <button type="button" class="mu__btn" data-mu="prev" aria-label="Previous piece"><i data-px="arrow-right"></i></button>
-                <button type="button" class="mu__btn mu__btn--play" data-mu="play" aria-label="Play"><span class="mu__play"></span></button>
-                <button type="button" class="mu__btn" data-mu="next" aria-label="Next piece"><i data-px="arrow-right"></i></button>
+              <div class="mu__side" aria-hidden="true">
+                <div class="mu__vu" id="mu-vu"></div>
+                <span class="mono">33⅓</span>
               </div>
             </div>
-            <div class="mu__info">
-              <div class="mu__meta"><b class="mu__title" id="mu-title"></b><small class="mu__sub" id="mu-sub"></small></div>
-              <span class="mu__time mono"><span id="mu-n">01 / 03</span><span><span id="mu-t">0:00</span> / <span id="mu-d">0:00</span></span></span>
+            <div class="mu__meta"><b class="mu__title" id="mu-title"></b><small class="mu__sub" id="mu-sub"></small></div>
+            <div class="mu__ctrl">
+              <button type="button" class="mu__btn" data-mu="prev" aria-label="Previous piece"><i data-px="arrow-right"></i></button>
+              <button type="button" class="mu__btn mu__btn--play" data-mu="play" aria-label="Play"><span class="mu__play"></span></button>
+              <button type="button" class="mu__btn" data-mu="next" aria-label="Next piece"><i data-px="arrow-right"></i></button>
+              <input type="range" id="mu-seek" min="0" max="1000" value="0" aria-label="Seek">
+              <span class="mu__time mono"><span id="mu-t">0:00</span>/<span id="mu-d">0:00</span></span>
             </div>
-            <input type="range" id="mu-seek" min="0" max="1000" value="0" aria-label="Seek">
           </div>
         </article>
 
         <!-- Photo viewer: design classics, with a pixel mosaic between photos -->
         <article class="wd wd--photo reveal" style="--i:1" aria-label="Design classics, in pixels">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Design classics</span><span class="wd__aux mono" id="ph-count">01 / 04</span></header>
           <div class="ph" id="ph" tabindex="0" aria-roledescription="carousel">
             <div class="ph__stage">
               <canvas class="ph__img" id="ph-canvas" role="img" aria-label=""></canvas>
               <div class="ph__top">
-                <span class="mono ph__count" id="ph-count">01 / 04</span>
                 <button type="button" class="ph__like" id="ph-like" aria-pressed="false" aria-label="Like this piece"><i data-px="star"></i></button>
               </div>
               <button type="button" class="ph__nav ph__nav--prev" data-ph="-1" aria-label="Previous piece"><i data-px="arrow-right"></i></button>
               <button type="button" class="ph__nav ph__nav--next" data-ph="1" aria-label="Next piece"><i data-px="arrow-right"></i></button>
             </div>
             <div class="ph__cap">
-              <p class="ph__head"><b id="ph-title"></b><span class="mono" id="ph-by"></span></p>
+              <p class="ph__head"><b id="ph-title"></b><span class="mono" id="ph-year"></span></p>
+              <p class="ph__by" id="ph-by"></p>
               <p class="ph__desc" id="ph-desc"></p>
-              <div class="ph__dots" id="ph-dots" role="tablist" aria-label="Pieces"></div>
             </div>
           </div>
         </article>
 
         <!-- Stack: a falling-block game -->
         <article class="wd wd--game reveal" aria-label="Stack, a block game">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Stack</span><span class="wd__aux mono">Game</span></header>
           <div class="gm" id="gm" tabindex="0" aria-describedby="gm-help">
             <div class="gm__field" id="gm-field">
               <canvas id="gm-canvas" aria-label="Game board"></canvas>
@@ -207,22 +213,28 @@
                 <b class="gm__logo">STACK</b>
                 <small id="gm-msg">Fill a row to clear it. Don’t let the blocks reach the top.</small>
                 <button type="button" class="gm__start" id="gm-start">Play</button>
-                <span class="mono" id="gm-help">← → move · ↑ rotate · ↓ drop</span>
+                <span class="mono" id="gm-help">← → move<br>↑ rotate · ↓ drop</span>
               </div>
             </div>
             <div class="gm__side">
-              <div class="gm__stats">
-                <div><span class="mono">Score</span><b id="gm-score">0</b></div>
-                <div><span class="mono">Lines</span><b id="gm-lines">0</b></div>
-                <div><span class="mono">Best</span><b id="gm-best">0</b></div>
+              <div class="gm__lcd">
+                <div class="gm__score"><span class="mono">Score</span><b id="gm-score">0</b></div>
+                <div class="gm__next"><span class="mono">Next</span><canvas id="gm-next" width="4" height="4" aria-hidden="true"></canvas></div>
+                <div class="gm__mini">
+                  <div class="gm__lines"><span class="mono">Lines</span><b id="gm-lines">0</b></div>
+                  <div class="gm__best"><span class="mono">Best</span><b id="gm-best">0</b></div>
+                </div>
               </div>
-              <div class="gm__next"><span class="mono">Next</span><canvas id="gm-next" width="4" height="4" aria-hidden="true"></canvas></div>
               <div class="gm__pad">
-                <button type="button" data-gm="left" aria-label="Move left"><i data-px="arrow-right"></i></button>
-                <button type="button" data-gm="rotate" aria-label="Rotate" class="gm__rot"><i data-px="rotate"></i></button>
-                <button type="button" data-gm="right" aria-label="Move right"><i data-px="arrow-right"></i></button>
-                <button type="button" data-gm="drop" aria-label="Drop" class="gm__drop"><i data-px="arrow-right"></i></button>
-                <button type="button" data-gm="pause" aria-label="Pause" class="gm__pause"><i data-px="pause"></i></button>
+                <div class="gm__arrows" role="group" aria-label="Move and drop">
+                  <button type="button" data-gm="left" aria-label="Move left"><i data-px="arrow-right"></i></button>
+                  <button type="button" data-gm="drop" aria-label="Drop" class="gm__drop"><i data-px="arrow-right"></i></button>
+                  <button type="button" data-gm="right" aria-label="Move right"><i data-px="arrow-right"></i></button>
+                </div>
+                <div class="gm__keys">
+                  <button type="button" data-gm="rotate" aria-label="Rotate" class="gm__rot"><i data-px="rotate"></i></button>
+                  <button type="button" data-gm="pause" aria-label="Pause" class="gm__pause"><i data-px="pause"></i></button>
+                </div>
               </div>
             </div>
           </div>
@@ -230,6 +242,7 @@
 
         <!-- A little computer: switch it on and it says hello -->
         <article class="wd wd--comp reveal" style="--i:1" aria-label="Little computer">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Little computer</span><span class="wd__aux mono" id="cp-hint">Press power</span></header>
           <div class="cp" id="cp">
             <div class="cp__mac">
               <span class="cp__vent cp__vent--l" aria-hidden="true"></span>
@@ -256,13 +269,13 @@
                 <button type="button" class="cp__power" id="cp-power" role="switch" aria-checked="false" aria-label="Power"><i data-px="power"></i></button>
               </div>
             </div>
-            <span class="cp__hint mono" id="cp-hint">Press power</span>
             <p class="sr-only" id="cp-live" aria-live="polite"></p>
           </div>
         </article>
 
         <!-- A folder of certificates -->
         <article class="wd wd--folder reveal" style="--i:2" aria-label="Certificates folder">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Certificates</span><span class="wd__aux mono" id="fo-count">5 files</span></header>
           <div class="fo" id="fo">
             <div class="fo__stage" id="fo-stage">
               <div class="fo__back" aria-hidden="true"></div>
@@ -273,7 +286,6 @@
                 <span class="fo__lines"></span>
               </button>
             </div>
-            <div class="fo__label"><b>Certificates</b><span class="mono" id="fo-count">5 files</span></div>
             <button type="button" class="fo__close mono" id="fo-close" hidden>Close</button>
             <div class="fo__view" id="fo-view" hidden>
               <div class="fo__doc" id="fo-doc" role="group" aria-label="Certificate"></div>
@@ -286,9 +298,10 @@
 
         <!-- Dubai clock on an LCD -->
         <article class="wd wd--clock reveal" style="--i:1" aria-label="Clock, Dubai time">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Clock</span><span class="wd__aux mono">Dubai</span></header>
           <div class="tm" id="tm">
             <div class="tm__lcd">
-              <div class="tm__row"><span class="tm__chip">Dubai · GMT+4</span><span class="tm__chip" id="tm-date">--- -- ---</span></div>
+              <div class="tm__row"><span class="tm__chip">GMT+4</span><span class="tm__chip" id="tm-date">--- -- ---</span></div>
               <div class="tm__face"><b class="tm__time" id="tm-time">--:--</b><span class="tm__aside"><span id="tm-ampm">AM</span><span id="tm-sec">00</span></span></div>
               <span class="tm__bar" id="tm-bar" aria-hidden="true"></span>
             </div>
@@ -302,8 +315,8 @@
 
         <!-- Steps and calories -->
         <article class="wd wd--steps reveal" style="--i:2" aria-label="Activity">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Activity · Demo</span><span class="wd__aux mono" id="ac-msg" aria-live="polite">Today</span></header>
           <div class="ac" id="ac">
-            <div class="ac__head"><span class="mono">Today</span><span class="mono ac__demo">Demo</span></div>
             <canvas class="ac__rings" id="ac-rings" width="40" height="40" aria-hidden="true"></canvas>
             <dl class="ac__nums">
               <div><dt class="mono">Steps</dt><dd><b id="ac-steps">0</b><small>/ 10,000</small></dd></div>
@@ -312,14 +325,14 @@
             <div class="ac__week" id="ac-week" aria-hidden="true"></div>
             <div class="ac__walk" aria-hidden="true"><span class="ac__man" id="ac-man"></span></div>
             <button type="button" class="ac__btn" id="ac-add">Take a walk <span class="mono">+1,000</span></button>
-            <p class="ac__msg" id="ac-msg" aria-live="polite"></p>
           </div>
         </article>
 
         <!-- Pixel pad -->
         <article class="wd wd--pad reveal" style="--i:2" aria-label="Pixel pad">
+          <header class="wd__bar"><span class="wd__led" aria-hidden="true"></span><span class="wd__name mono">Pixel pad</span><span class="wd__aux mono">24 × 24</span></header>
           <div class="pd" id="pd">
-            <canvas class="pd__grid" id="pd-canvas" width="320" height="320" aria-label="Drawing grid, 16 by 16 pixels"></canvas>
+            <canvas class="pd__grid" id="pd-canvas" width="384" height="384" aria-label="Drawing grid, 24 by 24 pixels"></canvas>
             <div class="pd__bar" role="toolbar" aria-label="Pixel pad tools">
               <div class="pd__pal" id="pd-pal" role="radiogroup" aria-label="Color"></div>
               <button type="button" data-act="erase" aria-pressed="false" aria-label="Eraser"><i data-px="eraser"></i></button>
@@ -429,11 +442,6 @@
             <ul class="chips chips--sm"><li>Figma</li><li>FigJam</li><li>Miro</li><li>Maze</li><li>Clarity</li><li>Storybook</li><li>Notion</li><li>HTML &amp; CSS</li></ul>
           </div>
         </div>
-        <ul class="chips reveal">
-          <li>Dubai, UAE</li>
-          <li>UAE Golden Visa holder</li>
-          <li>Arabic &amp; English</li>
-        </ul>
       </div>
     </div>
   </section>
@@ -465,9 +473,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/projects.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/main.js"></script>
-<script src="js/lab.js"></script>
+<script src="js/projects.js?v=20261211h"></script>
+<script src="js/icons.js?v=20261211h"></script>
+<script src="js/main.js?v=20261211h"></script>
+<script src="js/lab-music.js?v=20261211h"></script>
+  <script src="js/lab.js?v=20261211h"></script>
 </body>
 </html>
