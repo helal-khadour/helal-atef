@@ -986,7 +986,11 @@
       var s = Math.min(1, (W - 16) / (PER * pw + (PER - 1) * gap));
       var rows = Math.ceil(N / PER);
       var drop = fh * .62;
+      /* Centre the closed folder, counting its tab and the certificates peeking out */
+      var bh = stage.querySelector('.fo__back').offsetHeight;
+      var rest = -Math.max(0, Math.min(H - bh - 13, top - ph * .46)) / 2;
       stage.style.setProperty('--drop', drop + 'px');
+      stage.style.setProperty('--rest', rest + 'px');
       cards.forEach(function (c, i) {
         var x, y, r, sc = 1;
         if (open) {
@@ -999,7 +1003,7 @@
           r = TILT[i % TILT.length];
         } else {
           x = W / 2 + CLOSED[i][0] * fw;
-          y = top + ph * .08 - (peek ? 16 : 0);
+          y = top + rest + ph * .08 - (peek ? 16 : 0);
           r = CLOSED[i][1] * (peek ? 1.3 : 1);
           sc = .86;
         }
@@ -1022,6 +1026,7 @@
       if (v && root.contains(document.activeElement)) cards[0].focus({ preventScroll: true });
     }
     function showView(on, i) {
+      root.classList.toggle('is-viewing', !!on);
       if (!on) { if (!view.hidden) { view.hidden = true; if (open) cards[cur].focus({ preventScroll: true }); } return; }
       cur = (i + N) % N;
       var k = CERTS[cur];

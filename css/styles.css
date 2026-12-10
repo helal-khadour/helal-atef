@@ -2689,10 +2689,11 @@ html:not(.js) .rotator span:first-child { position: static; display: inline-bloc
 .cp__power:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 3px; }
 
 /* Photo folder */
-.fo { --fb: #DCDCD8; --ff: rgba(246, 245, 242, .9); position: relative; display: grid; grid-template-rows: minmax(0, 1fr); padding: 26px 16px 18px; }
+.fo { --fb: #DCDCD8; --ff: rgba(246, 245, 242, .9); position: relative; display: grid; grid-template-rows: minmax(0, 1fr); padding: 22px 16px; overflow: hidden; }
 .lab__wall[data-theme="dark"] .fo { --fb: #3B3D44; --ff: rgba(78, 80, 88, .88); }
 .fo__stage { position: relative; min-height: 0; }
-.fo__back, .fo__front { position: absolute; left: 50%; bottom: 0; width: min(68%, 250px); translate: -50% 0; transition: transform .75s var(--ease-out); }
+/* Closed, the folder rests in the middle of the card (--rest); open, it sinks (--drop) and the certificates fan out above it */
+.fo__back, .fo__front { position: absolute; left: 50%; bottom: 0; width: min(68%, 250px); translate: -50% 0; transform: translateY(var(--rest, 0px)); transition: transform .75s var(--ease-out); }
 .fo.is-open .fo__back, .fo.is-open .fo__front { transform: translateY(var(--drop, 0)); }
 .fo__back { aspect-ratio: 1.42; border-radius: 6px 16px 16px 16px; background: var(--fb); }
 .fo__back::before { content: ''; position: absolute; left: 0; top: -13px; width: 42%; height: 26px; border-radius: 12px 14px 0 0; background: var(--fb); }
@@ -2738,11 +2739,15 @@ html:not(.js) .rotator span:first-child { position: static; display: inline-bloc
 .fo.is-open .fo__close { position: absolute; z-index: 5; top: 12px; right: 12px; height: 30px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-bg); color: var(--c-fg); cursor: pointer; }
 .fo__close[hidden] { display: none; }
 .fo__close:hover { border-color: var(--c-fg); }
-.fo__view { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 18px 62px; background: #0E0E10; animation: fd-in .35s var(--ease-out); }
+.fo__view { position: absolute; inset: 0; z-index: 10; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 18px 62px; background: #0E0E10; animation: fd-in .35s var(--ease-out); }
 .fo__view[hidden] { display: none; }
+/* While a certificate is open the folder behind it is hidden, so nothing shows past the card's edge */
+.fo.is-viewing .fo__stage { visibility: hidden; }
+/* On small cards the issuer line would run into a two-line title */
+@container (max-width: 110px) { .fo__mini .fo__by { display: none; } }
 @keyframes fd-in { from { opacity: 0; transform: scale(.97); } }
 .fo__doc {
-  --c: #2E90FA; position: relative; width: min(100%, 400px); aspect-ratio: 1.414; max-height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 18px 22px 16px; border-radius: 6px; color: #1D1D1F; background: #FBF8F1;
+  --c: #2E90FA; position: relative; box-sizing: border-box; height: min(100%, 283px); width: auto; max-width: 100%; aspect-ratio: 1.414; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; padding: 18px 22px 16px; border-radius: 6px; color: #1D1D1F; background: #FBF8F1;
   box-shadow: inset 0 0 0 7px #FBF8F1, inset 0 0 0 8px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 0 10px #FBF8F1, inset 0 0 0 11px color-mix(in srgb, var(--c) 28%, transparent), 0 24px 40px -20px rgba(0, 0, 0, .8);
 }
 .fo__doc.is-in { animation: fd-in .35s var(--ease-out); }
